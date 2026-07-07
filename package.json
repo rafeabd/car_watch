@@ -1,0 +1,25 @@
+{
+  "name": "ttv2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scrapers that hunt four auction sites for a 2004-2006 Audi TT quattro Roadster 3.2 Automatic, shown on a simple local site.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "scrape": "tsx src/runner.ts",
+    "build:site": "tsx src/site/generate.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "playwright": "^1.49.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^20.17.12",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

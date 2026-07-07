@@ -48,6 +48,33 @@ Key design rules for this project:
 - Expect markup to drift. Fail loudly per-source (log which selector/site broke) rather than silently returning zero matches — a scraper returning `[]` should be distinguishable from a scraper that's broken.
 - Prefer a site's JSON/API endpoints or structured data over HTML scraping when available; they change less often.
 
+## Stack
+
+TypeScript/Node (ESM), Playwright for JS/bot-protected sites, SQLite via `better-sqlite3`, Vitest, `tsx` to run. Runs locally; scheduled via launchd (`scripts/com.ttv2.scraper.plist`).
+
 ## Commands
 
-No build system is set up yet. Once the stack is chosen, document the real commands here (install, run all scrapers, run a single scraper, start the website, test). Do not invent commands before they exist.
+```bash
+npm install && npx playwright install chromium   # first-time setup
+npm run scrape            # run all scrapers → DB → regenerate site/index.html
+npm run build:site        # regenerate the site from the DB without scraping
+npm test                  # full test suite (vitest)
+npx vitest run src/core/matcher.test.ts   # run a single test file
+npm run typecheck         # tsc --noEmit
+```
+
+eBay needs free credentials (`EBAY_CLIENT_ID` + `EBAY_CLIENT_SECRET`); see `README.md`. The other three sources need none.
+
+## Where things live
+
+- `src/core/` — the engine: `criteria.ts` (the single target-car definition), `matcher.ts` (three-verdict MATCH/CANDIDATE/REJECT), `parse.ts` (shared title parsers every scraper reuses), `db.ts` (SQLite dedup + first/last-seen + ended tracking).
+- `src/scrapers/<site>/` — one folder per source: a pure `normalize*()` function (unit-tested against `fixtures/sample.json`) plus a `*Scraper` class implementing `Scraper`. Registered in `registry.ts`.
+- `src/runner.ts` — orchestration with per-scraper isolation; `src/site/` — static generator.
+- `docs/research/` — per-site access findings (endpoints, auth, anti-bot). Read the relevant one before touching a scraper.
+
+## Key invariants (don't break these)
+
+- Match criteria live only in `src/core/criteria.ts` + `matcher.ts` — scrapers never re-implement them; they return normalized listings and let the runner classify.
+- Scraper normalizers are pure and tested against saved fixtures — no network in tests.
+- Dedup key is `(source, sourceId)`; every listing keeps its source `url`.
+- CarGurus is best-effort (DataDome); a blocked run logs a structured degraded state and returns `[]` — that is expected, not a failure to "fix."

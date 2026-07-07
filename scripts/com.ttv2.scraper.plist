@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd job: runs the scrape every 4 hours (and once at load).
+  Install:
+    1. Edit the two absolute paths below if your node or project path differs
+       (find node with `which node`).
+    2. cp scripts/com.ttv2.scraper.plist ~/Library/LaunchAgents/
+    3. launchctl load ~/Library/LaunchAgents/com.ttv2.scraper.plist
+  Uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.ttv2.scraper.plist
+  Logs land in data/scrape.out.log / data/scrape.err.log.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ttv2.scraper</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/rabdulali/.nvm/versions/node/v20.20.2/bin/node</string>
+    <string>/Users/rabdulali/Desktop/TTv2/node_modules/.bin/tsx</string>
+    <string>/Users/rabdulali/Desktop/TTv2/src/runner.ts</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/rabdulali/Desktop/TTv2</string>
+
+  <!-- Set eBay credentials here so the launchd job can see them. -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>EBAY_CLIENT_ID</key>
+    <string>REPLACE_WITH_YOUR_EBAY_CLIENT_ID</string>
+    <key>EBAY_CLIENT_SECRET</key>
+    <string>REPLACE_WITH_YOUR_EBAY_CLIENT_SECRET</string>
+  </dict>
+
+  <key>StartInterval</key>
+  <integer>14400</integer>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/Users/rabdulali/Desktop/TTv2/data/scrape.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/rabdulali/Desktop/TTv2/data/scrape.err.log</string>
+</dict>
+</plist>

@@ -1,0 +1,38 @@
+{
+  "count": 2,
+  "total": 2,
+  "auctions": [
+    {
+      "id": "rjj0JJDX",
+      "title": "2001 Audi TT Quattro Roadster",
+      "sub_title": "6-Speed Manual, AWD, Premium Package, Baseball Optic Leather",
+      "location": "Oceanside, CA 92054",
+      "transmission": 2,
+      "mileage": "93,000 Miles",
+      "current_bid": 7500,
+      "sale_amount": 7500,
+      "auction_end": "2024-06-04T17:36:54.973+00:00",
+      "status": "sold",
+      "main_photo": {
+        "base_url": "media.carsandbids.com",
+        "path": "8bbf0f64fbfad81f6867cff798d92495738b23a7/photos/rJn8X7AX-ySjjeDU2g1-(edit).jpg?t=171649014296"
+      }
+    },
+    {
+      "id": "9eOR2nD8",
+      "title": "2004 Audi TT 3.2 Quattro Coupe",
+      "sub_title": "AWD, Imola Yellow, Mostly Unmodified, Western-Owned",
+      "location": "Forest Grove, OR 97116",
+      "transmission": 1,
+      "mileage": "61,200 Miles",
+      "current_bid": 8800,
+      "sale_amount": 8800,
+      "auction_end": "2023-08-23T18:12:55.685+00:00",
+      "status": "sold",
+      "main_photo": {
+        "base_url": "media.carsandbids.com",
+        "path": "4822e9034b0b6b357b3f73fabdfc10e586c36f68/photos/rNbW7oYP-v5sHq66G3L-(edit).jpg?t=169167450646"
+      }
+    }
+  ]
+}

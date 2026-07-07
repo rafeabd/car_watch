@@ -1,0 +1,36 @@
+{
+  "href": "https://api.ebay.com/buy/browse/v1/item_summary/search?q=Audi+TT+quattro+Roadster&category_ids=6001&limit=2&offset=0",
+  "total": 7,
+  "limit": 2,
+  "offset": 0,
+  "itemSummaries": [
+    {
+      "itemId": "v1|256123456789|0",
+      "legacyItemId": "256123456789",
+      "title": "2005 Audi TT quattro Roadster 3.2 V6 Automatic DSG Convertible",
+      "condition": "Used",
+      "conditionId": "3000",
+      "price": { "value": "14995.00", "currency": "USD" },
+      "itemWebUrl": "https://www.ebay.com/itm/256123456789",
+      "image": { "imageUrl": "https://i.ebayimg.com/images/g/AbcAAOSwABC12345/s-l1600.jpg" },
+      "buyingOptions": ["FIXED_PRICE", "BEST_OFFER"],
+      "itemLocation": { "city": "Torrance", "stateOrProvince": "California", "country": "US" },
+      "categories": [{ "categoryId": "6001", "categoryName": "Cars & Trucks" }]
+    },
+    {
+      "itemId": "v1|176987654321|0",
+      "legacyItemId": "176987654321",
+      "title": "2004 Audi TT 3.2 quattro Roadster Automatic Convertible NO RESERVE",
+      "condition": "Used",
+      "conditionId": "3000",
+      "price": { "value": "9200.00", "currency": "USD" },
+      "itemWebUrl": "https://www.ebay.com/itm/176987654321",
+      "image": { "imageUrl": "https://i.ebayimg.com/images/g/XyzAAOSwXYZ67890/s-l1600.jpg" },
+      "buyingOptions": ["AUCTION"],
+      "bidCount": 11,
+      "currentBidPrice": { "value": "9200.00", "currency": "USD" },
+      "itemLocation": { "city": "Naperville", "stateOrProvince": "Illinois", "country": "US" },
+      "categories": [{ "categoryId": "6001", "categoryName": "Cars & Trucks" }]
+    }
+  ]
+}

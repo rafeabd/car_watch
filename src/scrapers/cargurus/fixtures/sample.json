@@ -1,0 +1,46 @@
+{
+  "listings": [
+    {
+      "id": 412873366,
+      "carYear": 2005,
+      "makeName": "Audi",
+      "modelName": "TT",
+      "trimName": "3.2 quattro Roadster AWD",
+      "vehicleIdentifier": "TRUUT28N351001234",
+      "price": 18995.0,
+      "priceString": "$18,995",
+      "mileage": 78450,
+      "mileageString": "78,450 mi",
+      "transmission": "A",
+      "bodyTypeName": "Convertible",
+      "mainPictureUrl": "https://static.cargurus.com/images/forsale/2024/01/15/12/34/2005_audi_tt-pic-412873366.jpeg",
+      "sellerCity": "Fairfax",
+      "sellerRegion": "VA",
+      "listedDate": 1719446400000,
+      "daysOnMarket": 12,
+      "dealRating": "GOOD_PRICE"
+    },
+    {
+      "id": 409551201,
+      "carYear": 2006,
+      "makeName": "Audi",
+      "modelName": "TT",
+      "trimName": "3.2 quattro Roadster AWD",
+      "vehicleIdentifier": "TRUUT28N161005678",
+      "price": 21500.0,
+      "priceString": "$21,500",
+      "mileage": 64200,
+      "mileageString": "64,200 mi",
+      "transmission": "A",
+      "bodyTypeName": "Convertible",
+      "mainPictureUrl": "https://static.cargurus.com/images/forsale/2024/02/03/09/10/2006_audi_tt-pic-409551201.jpeg",
+      "sellerCity": "Los Angeles",
+      "sellerRegion": "CA",
+      "listedDate": 1719360000000,
+      "daysOnMarket": 5,
+      "dealRating": "FAIR_PRICE"
+    }
+  ],
+  "remainingResults": 0,
+  "alternateSearch": false
+}

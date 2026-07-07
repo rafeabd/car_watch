@@ -1,0 +1,35 @@
+{
+  "items_total": 63,
+  "page_current": 1,
+  "pages_total": 3,
+  "items": [
+    {
+      "active": false,
+      "id": 114828136,
+      "title": "Original-Owner 2005 Audi TT Roadster 3.2 Quattro",
+      "url": "https://bringatrailer.com/listing/2005-audi-tt-roadster-8/",
+      "year": null,
+      "current_bid": 12500,
+      "current_bid_formatted": "USD $12,500",
+      "currency": "USD",
+      "sold_text": "Sold for USD $12,500 <span> on 6/4/2026 </span>",
+      "timestamp_end": 1780596949,
+      "thumbnail_url": "https://bringatrailer.com/wp-content/uploads/2026/05/2005_audi_tt-roadster_img_6679-23884.jpeg?w=470&h=318&crop=1",
+      "country_code": "US"
+    },
+    {
+      "active": true,
+      "id": 116742090,
+      "title": "2006 Audi TT Roadster 3.2 Quattro",
+      "url": "https://bringatrailer.com/listing/2006-audi-tt-roadster-11/",
+      "year": "2006",
+      "current_bid": 9200,
+      "current_bid_formatted": "USD $9,200",
+      "currency": "USD",
+      "sold_text": "",
+      "timestamp_end": 1783443600,
+      "thumbnail_url": "https://bringatrailer.com/wp-content/uploads/2026/06/audi-tt-roadster-front-98771-scaled.jpg?w=470&h=318&crop=1",
+      "country_code": "US"
+    }
+  ]
+}

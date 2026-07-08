@@ -1,7 +1,23 @@
 {
-  "count": 2,
-  "total": 2,
+  "count": 3,
+  "total": 3,
   "auctions": [
+    {
+      "id": "Kp7Live2",
+      "title": "2005 Audi TT 3.2 Quattro Roadster",
+      "sub_title": "DSG Automatic, AWD, Baseball Optic Leather, Bose Audio",
+      "location": "Austin, TX 78701",
+      "transmission": 1,
+      "mileage": "58,300 Miles",
+      "current_bid": 14250,
+      "sale_amount": null,
+      "auction_end": "2026-07-12T18:00:00.000+00:00",
+      "status": "live",
+      "main_photo": {
+        "base_url": "media.carsandbids.com",
+        "path": "a1b2c3d4e5f6/photos/live-2005-audi-tt-roadster.jpg?t=178012345678"
+      }
+    },
     {
       "id": "rjj0JJDX",
       "title": "2001 Audi TT Quattro Roadster",

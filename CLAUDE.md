@@ -78,3 +78,4 @@ eBay needs free credentials (`EBAY_CLIENT_ID` + `EBAY_CLIENT_SECRET`); see `READ
 - Scraper normalizers are pure and tested against saved fixtures — no network in tests.
 - Dedup key is `(source, sourceId)`; every listing keeps its source `url`.
 - CarGurus is best-effort (DataDome); a blocked run logs a structured degraded state and returns `[]` — that is expected, not a failure to "fix."
+- **Current listings only.** Normalizers emit only currently-purchasable cars: BaT keeps `active === true`, Cars & Bids keeps `status === 'live'`, eBay/CarGurus return live inventory by default. Sold/ended lots are dropped so the site only shows cars you can actually buy. For the auction sources this often means zero current results — that's correct, not a bug; eBay and CarGurus are the steady current-inventory sources.

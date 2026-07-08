@@ -103,7 +103,7 @@ export function renderHtml(rows: StoredListing[], generatedAt = ''): string {
 <body>
   <header>
     <h1>2004–2006 Audi TT quattro Roadster · 3.2 · Automatic</h1>
-    <p>Confirmed matches and plausible candidates across eBay, Bring a Trailer, Cars &amp; Bids, and CarGurus.</p>
+    <p>Currently-available cars across eBay, Bring a Trailer, Cars &amp; Bids, and CarGurus — sold and ended listings excluded.</p>
   </header>
   <main>
     ${section('Matches', matches, 'No confirmed matches right now.')}

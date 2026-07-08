@@ -11,23 +11,17 @@ const sample = JSON.parse(readFileSync(join(here, 'fixtures/sample.json'), 'utf8
 describe('normalizeBat', () => {
   const rows = normalizeBat(sample);
 
-  it('maps both fixture items', () => {
-    expect(rows).toHaveLength(2);
+  it('excludes the sold auction and keeps only the live one', () => {
+    // Fixture has a sold 2005 (active:false) and a live 2006 (active:true).
+    expect(rows).toHaveLength(1);
+    expect(rows[0].sourceId).toBe('116742090');
+    expect(rows[0].year).toBe(2006);
   });
 
-  it('extracts id, url, price, and image (full-res, query stripped)', () => {
-    expect(rows[0].sourceId).toBe('114828136');
+  it('extracts url, price, and a full-res image (query stripped)', () => {
     expect(rows[0].url).toContain('bringatrailer.com/listing/');
-    expect(rows[0].price).toBe(12500);
+    expect(rows[0].price).toBe(9200);
     expect(rows[0].imageUrl).not.toContain('?');
-  });
-
-  it('parses year from the title when the year field is null', () => {
-    expect(rows[0].year).toBe(2005);
-  });
-
-  it('uses the year field when present', () => {
-    expect(rows[1].year).toBe(2006);
   });
 
   it('detects Roadster body and 3.2 engine from the title', () => {

@@ -42,9 +42,12 @@ function imageUrl(photo: CabAuction['main_photo']): string | null {
  * parse them from there; transmission comes from the numeric field. This is what
  * lets the matcher correctly reject the near-misses Cars & Bids surfaces (e.g. a
  * manual Roadster, or a 3.2 Coupe).
+ *
+ * We only emit LIVE auctions. Sold/ended lots aren't purchasable, so they're
+ * dropped here — the hunt is for a car we can currently bid on.
  */
 export function normalizeCarsAndBids(res: CabResponse): ScrapedListing[] {
-  const auctions = res.auctions ?? [];
+  const auctions = (res.auctions ?? []).filter((a) => a.status === 'live');
   return auctions.map((a): ScrapedListing => {
     const text = `${a.title ?? ''} ${a.sub_title ?? ''}`;
     const price = a.status === 'sold' ? (a.sale_amount ?? a.current_bid ?? null) : (a.current_bid ?? null);

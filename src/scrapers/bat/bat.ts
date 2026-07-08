@@ -10,6 +10,7 @@ const AUDI_TT_KEYWORD_PAGE = 12435102;
 
 interface BatItem {
   id: number;
+  active?: boolean;
   title?: string;
   url?: string;
   year?: string | number | null;
@@ -36,9 +37,13 @@ function fullResImage(url: string | null | undefined): string | null {
  * 3.2 Quattro"), so year/body/engine parse cleanly from the title. Transmission
  * is rarely in the title, so it stays 'unknown' → the matcher treats a
  * confirmed-year+engine+Roadster car as a CANDIDATE, which is what we want.
+ *
+ * We only emit LIVE auctions (`active === true`). BaT's filter endpoint returns
+ * mostly completed/sold listings, but the hunt is for a car we can actually bid
+ * on, so ended ones are dropped here.
  */
 export function normalizeBat(res: BatResponse): ScrapedListing[] {
-  const items = res.items ?? [];
+  const items = (res.items ?? []).filter((item) => item.active === true);
   return items.map((item): ScrapedListing => {
     const title = item.title ?? '';
     const yearFromField = typeof item.year === 'string' ? parseYear(item.year) : (item.year ?? null);

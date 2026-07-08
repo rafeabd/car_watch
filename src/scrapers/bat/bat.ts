@@ -1,16 +1,20 @@
 import type { Scraper } from '../types.js';
 import type { ScrapedListing } from '../../core/matcher.js';
 import { parseBodyStyle, parseEngine, parseTransmission, parseYear, isAudiTt } from '../../core/parse.js';
-import { getJson } from '../http.js';
+import { getText } from '../http.js';
 
 const SOURCE = 'bat';
-const FILTER_URL = 'https://bringatrailer.com/wp-json/bringatrailer/1.0/data/listings-filter';
+/**
+ * Live auctions are embedded in the `/auctions/` page as `auctionsCurrentInitialData`.
+ * The `listings-filter` REST endpoint is the COMPLETED-sales archive and never
+ * contains live cars, so we must read the live blob instead.
+ */
+const AUCTIONS_URL = 'https://bringatrailer.com/auctions/';
 /** Bring a Trailer's keyword-page id for the Audi TT model. */
 const AUDI_TT_KEYWORD_PAGE = 12435102;
 
 interface BatItem {
-  id: number;
-  active?: boolean;
+  id?: number;
   title?: string;
   url?: string;
   year?: string | number | null;
@@ -18,11 +22,10 @@ interface BatItem {
   currency?: string | null;
   sold_text?: string | null;
   thumbnail_url?: string | null;
+  keyword_pages?: number[];
 }
 export interface BatResponse {
   items?: BatItem[];
-  pages_total?: number;
-  page_current?: number;
 }
 
 /** Strip the resize query so we keep the full-res thumbnail. */
@@ -32,24 +35,36 @@ function fullResImage(url: string | null | undefined): string | null {
   return q === -1 ? url : url.slice(0, q);
 }
 
+/** Pull the live-auctions JSON blob out of the /auctions/ page HTML. */
+export function extractLiveAuctions(html: string): BatResponse {
+  const match = html.match(/auctionsCurrentInitialData\s*=\s*(\{[\s\S]*?\});/);
+  if (!match) return { items: [] };
+  try {
+    return JSON.parse(match[1]) as BatResponse;
+  } catch {
+    return { items: [] };
+  }
+}
+
 /**
- * Pure normalizer. BaT titles are very consistent (e.g. "2005 Audi TT Roadster
- * 3.2 Quattro"), so year/body/engine parse cleanly from the title. Transmission
- * is rarely in the title, so it stays 'unknown' → the matcher treats a
- * confirmed-year+engine+Roadster car as a CANDIDATE, which is what we want.
- *
- * We only emit LIVE auctions (`active === true`). BaT's filter endpoint returns
- * mostly completed/sold listings, but the hunt is for a car we can actually bid
- * on, so ended ones are dropped here.
+ * Pure normalizer. Input is the live-auctions blob (all makes). We keep only
+ * Audi TT lots (by the TT keyword-page id) that are not sold, then map. BaT
+ * titles are consistent ("2006 Audi TT Roadster 3.2 Quattro"), so year/body/
+ * engine parse cleanly; transmission is rarely in the title, so it stays
+ * 'unknown' and the matcher surfaces the car as a CANDIDATE.
  */
 export function normalizeBat(res: BatResponse): ScrapedListing[] {
-  const items = (res.items ?? []).filter((item) => item.active === true);
+  const items = (res.items ?? []).filter(
+    (item) =>
+      (item.keyword_pages?.includes(AUDI_TT_KEYWORD_PAGE) || isAudiTt(item.title ?? '')) &&
+      !item.sold_text, // live blob has empty sold_text; guard against re-listed/sold entries
+  );
   return items.map((item): ScrapedListing => {
     const title = item.title ?? '';
     const yearFromField = typeof item.year === 'string' ? parseYear(item.year) : (item.year ?? null);
     return {
       source: SOURCE,
-      sourceId: String(item.id),
+      sourceId: String(item.id ?? item.url ?? title),
       url: item.url ?? '',
       title,
       year: yearFromField ?? parseYear(title),
@@ -67,34 +82,12 @@ export function normalizeBat(res: BatResponse): ScrapedListing[] {
   });
 }
 
-/** Bring a Trailer scraper — plain HTTP JSON, paginated, no browser needed. */
+/** Bring a Trailer scraper — reads the live-auctions blob, plain HTTP, no browser. */
 export class BatScraper implements Scraper {
   readonly source = SOURCE;
 
   async scrape(): Promise<ScrapedListing[]> {
-    const all: ScrapedListing[] = [];
-    let page = 1;
-    let pagesTotal = 1;
-
-    do {
-      const res = await getJson<BatResponse>(FILTER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          page,
-          per_page: 36,
-          get_items: 1,
-          minimum_year: 2004,
-          maximum_year: 2006,
-          sort: 'td',
-          base_filter: { keyword_pages: [AUDI_TT_KEYWORD_PAGE], items_type: 'model' },
-        }),
-      });
-      all.push(...normalizeBat(res));
-      pagesTotal = res.pages_total ?? 1;
-      page += 1;
-    } while (page <= pagesTotal && page <= 10);
-
-    return all;
+    const html = await getText(AUCTIONS_URL);
+    return normalizeBat(extractLiveAuctions(html));
   }
 }

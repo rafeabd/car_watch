@@ -1,27 +1,33 @@
 # Bring a Trailer — Research Findings
 
-**Verdict:** Easy. Public WordPress JSON REST API. No browser, no auth.
+**Verdict:** Easy. Plain HTTP, no browser, no auth. **But you must read the right data source.**
 
-## Access method
+## ⚠️ Critical: two different data sources
+
+- `wp-json/.../listings-filter` (POST) = the **COMPLETED-sales archive**. It returns
+  only ended/sold auctions and **never contains live cars** — even a currently-live
+  re-listing shows up here as its *previous* sold record. Do **not** use this for a
+  "cars I can buy" hunt. (This was our original bug: it returned 38 sold cars.)
+- **`auctionsCurrentInitialData`** — a JSON blob embedded in the **`/auctions/`**
+  page HTML. This is ALL currently-live auctions site-wide (~1000 at a time). This
+  is the correct source for live listings.
+
+## Access method (live auctions — implemented)
 
 ```
-POST https://bringatrailer.com/wp-json/bringatrailer/1.0/data/listings-filter
-Content-Type: application/json
+GET https://bringatrailer.com/auctions/     (plain fetch, normal User-Agent, HTTP 200)
 ```
 
-This is the same endpoint the site's front-end calls. **Use JSON POST** (the GET/form-encoded variants reject `base_filter`/`per_page`). Plain `fetch` with a normal User-Agent returns HTTP 200 — no Cloudflare, no JS execution needed.
+Then extract and parse:
 
-Verified body for our car:
-
-```json
-{
-  "page": 1, "per_page": 36, "get_items": 1,
-  "minimum_year": 2004, "maximum_year": 2006, "sort": "td",
-  "base_filter": { "keyword_pages": [12435102], "items_type": "model" }
-}
+```js
+html.match(/auctionsCurrentInitialData\s*=\s*(\{[\s\S]*?\});/)  // JSON.parse group 1
 ```
 
-`12435102` is the **Audi TT keyword-page id** (from `base_filter.keyword_pages` in the `auctionsCompletedInitialData` blob on `/audi/tt/`). Response top-level: `items[]`, `items_total`, `pages_total`, `page_current`. Paginate until `page_current === pages_total`.
+`data.items` is every live auction (all makes). Filter to Audi TT by
+`item.keyword_pages.includes(12435102)` (`12435102` = Audi TT model id). Live items
+have `sold_text: ""`; year/body/engine come from the `title`. Year/transmission
+filtering is left to the matcher.
 
 ## What the API does NOT filter
 

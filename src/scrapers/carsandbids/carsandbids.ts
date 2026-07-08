@@ -25,6 +25,22 @@ export interface CabResponse {
   auctions?: CabAuction[];
 }
 
+/**
+ * Terminal statuses = the auction is over and the car isn't purchasable here.
+ * We keep everything NOT in this set (a live auction's status, whatever exact
+ * string it uses, won't be terminal), which is more robust than guessing the
+ * one "live" value — especially since there are often zero live TTs to sample.
+ */
+const TERMINAL_STATUSES = new Set([
+  'sold',
+  'sold_after',
+  'reserve_not_met',
+  'canceled',
+  'cancelled',
+  'ended',
+  'withdrawn',
+]);
+
 /** Cars & Bids encodes transmission as 1 = Automatic, 2 = Manual. */
 function mapTransmission(code: number | null | undefined): Transmission {
   if (code === 1) return 'automatic';
@@ -43,11 +59,11 @@ function imageUrl(photo: CabAuction['main_photo']): string | null {
  * lets the matcher correctly reject the near-misses Cars & Bids surfaces (e.g. a
  * manual Roadster, or a 3.2 Coupe).
  *
- * We only emit LIVE auctions. Sold/ended lots aren't purchasable, so they're
- * dropped here — the hunt is for a car we can currently bid on.
+ * We only emit LIVE auctions — anything with a terminal status is dropped here,
+ * since the hunt is for a car we can currently bid on.
  */
 export function normalizeCarsAndBids(res: CabResponse): ScrapedListing[] {
-  const auctions = (res.auctions ?? []).filter((a) => a.status === 'live');
+  const auctions = (res.auctions ?? []).filter((a) => !TERMINAL_STATUSES.has(a.status ?? ''));
   return auctions.map((a): ScrapedListing => {
     const text = `${a.title ?? ''} ${a.sub_title ?? ''}`;
     const price = a.status === 'sold' ? (a.sale_amount ?? a.current_bid ?? null) : (a.current_bid ?? null);
@@ -81,13 +97,19 @@ export class CarsAndBidsScraper implements Scraper {
 
   async scrape(): Promise<ScrapedListing[]> {
     return withPage(async (page) => {
-      let payload: CabResponse | undefined;
+      // The search page fires several auctions XHRs (a live query plus past-sales
+      // strips). We accumulate auctions from ALL of them, deduped by id, so we
+      // never miss the live query due to arrival order; terminal statuses are
+      // filtered out in normalize.
+      const collected = new Map<string, CabAuction>();
+      let sawResponse = false;
       page.on('response', (res) => {
         if (ENDPOINT_RE.test(res.url()) && /model_slug=tt/.test(res.url())) {
           res
             .json()
-            .then((json) => {
-              if (json?.auctions?.length) payload = json as CabResponse;
+            .then((json: CabResponse) => {
+              sawResponse = true;
+              for (const a of json?.auctions ?? []) if (a?.id) collected.set(a.id, a);
             })
             .catch(() => {
               /* non-JSON or challenge response; ignore */
@@ -99,11 +121,11 @@ export class CarsAndBidsScraper implements Scraper {
       // Give the SPA time to sign + fire the auctions XHR(s).
       await page.waitForTimeout(9000);
 
-      if (!payload) {
-        console.warn(JSON.stringify({ source: SOURCE, action: 'no_payload', note: 'Cloudflare or empty results' }));
+      if (!sawResponse) {
+        console.warn(JSON.stringify({ source: SOURCE, action: 'no_payload', note: 'Cloudflare or no auctions XHR seen' }));
         return [];
       }
-      return normalizeCarsAndBids(payload);
+      return normalizeCarsAndBids({ auctions: [...collected.values()] });
     });
   }
 }

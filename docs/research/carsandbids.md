@@ -23,6 +23,18 @@ Drive the search SPA in Playwright and **intercept** the auctions XHR — the se
 
 Anti-bot: default headless Chromium currently passes (even reporting `HeadlessChrome`). Harden if it tightens: realistic UA (set), consistent locale, human pacing, reuse warmed `cf_clearance` context, or headed mode.
 
+## Live vs sold (verified live)
+
+The `/search/audi/tt` page fires **three** auctions XHRs: the live query
+(`?sort=1...`, no `status`), a notable-past-sales strip (`status=closed&is_notable=true`),
+and a past-sales list (`status=closed`). Confirmed the live query returns **0**
+Audi TTs right now — there are genuinely no live TT auctions, not a scraper miss.
+Closed statuses seen: `sold`, `sold_after`, `reserve_not_met`, `canceled`.
+
+The scraper therefore **accumulates auctions from all intercepted responses**
+(deduped by id) and drops terminal statuses (see `TERMINAL_STATUSES`) — robust to
+XHR arrival order and to not knowing the exact "live" status string.
+
 ## Field encoding gotcha
 
 `transmission` is numeric: **1 = Automatic, 2 = Manual**. Engine ("3.2") and body (Roadster vs Coupe) live only in `title` + `sub_title` text — parse them. Price: `sale_amount` when sold, else `current_bid` (whole dollars). URL: `https://carsandbids.com/auctions/{id}` (slug optional).
